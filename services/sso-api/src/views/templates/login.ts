@@ -9,6 +9,7 @@ import { baseTemplate } from "./base.js";
 
 export interface LoginTemplateData {
   redirectUri: string;
+  state?: string;
   error?: string;
   email?: string;
 }
@@ -28,7 +29,8 @@ export function loginTemplate(data: LoginTemplateData): string {
       }
 
       <form method="POST" action="/sso/login">
-        <input type="hidden" name="redirectUri" value="${escapeHtml(data.redirectUri)}" />
+        <input type="hidden" name="redirect_uri" value="${escapeHtml(data.redirectUri)}" />
+        ${data.state ? `<input type="hidden" name="state" value="${escapeHtml(data.state)}" />` : ""}
 
         <div class="form-group">
           <label for="email">Email</label>

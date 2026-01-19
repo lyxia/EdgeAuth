@@ -55,7 +55,7 @@ Authorization: Bearer <admin_jwt_token>
   "description": "Application description",
   "redirectUris": [
     "https://myapp.com/callback",
-    "http://localhost:3000/callback"
+    "http://localhost:9876/callback"
   ],
   "scopes": ["read", "write"],
   "grantTypes": ["authorization_code", "refresh_token"]
@@ -456,7 +456,7 @@ curl -X POST http://localhost:8788/oauth/clients \
   -H "Content-Type: application/json" \
   -d '{
     "name": "My App",
-    "redirectUris": ["http://localhost:3000/callback"],
+    "redirectUris": ["http://localhost:9876/callback"],
     "scopes": ["read", "write"],
     "grantTypes": ["authorization_code", "refresh_token"]
   }'
@@ -473,7 +473,7 @@ curl -X POST http://localhost:8788/oauth/clients \
 # 4. After user authorizes, exchange code for token
 curl -X POST http://localhost:8788/oauth/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "grant_type=authorization_code&code=AUTH_CODE&client_id=CLIENT_ID&client_secret=CLIENT_SECRET&redirect_uri=http://localhost:3000/callback&code_verifier=VERIFIER"
+  -d "grant_type=authorization_code&code=AUTH_CODE&client_id=CLIENT_ID&client_secret=CLIENT_SECRET&redirect_uri=http://localhost:9876/callback&code_verifier=VERIFIER"
 
 # 5. Use access token
 curl -X GET http://localhost:8789/auth/me \
