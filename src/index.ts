@@ -10,6 +10,9 @@ export * from "./application/index.js";
 // Types that API layer needs
 export type { User } from "./domain/user/types.js";
 
+// Domain validation utilities
+export { validateSSORedirectUri, validateSSOToken } from "./domain/sso/index.js";
+
 // Infrastructure utilities (for middleware, etc.)
 export { verifyToken, generateToken } from "./infrastructure/jwt/index.js";
 export { hashPassword, verifyPassword } from "./infrastructure/crypto/index.js";

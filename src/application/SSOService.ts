@@ -56,16 +56,16 @@ export class SSOService {
   }): Promise<SSOSession> {
     try {
       const session = await this.domainService.createSession(data);
-      logger.info("SSO session created", {
+      logger.info("SSO session created", JSON.stringify({
         sessionId: session.sessionId,
         userId: data.userId,
-      });
+      }));
       return session;
     } catch (error) {
       if (AppError.isAppError(error)) {
         throw error;
       }
-      logger.error("Session creation error", { error });
+      logger.error("Session creation error", JSON.stringify({ error }));
       throw errors.internal("Internal server error");
     }
   }
@@ -80,16 +80,16 @@ export class SSOService {
   ): Promise<SSOLoginResult> {
     try {
       const result = await this.domainService.handleLogin(request, user, token);
-      logger.info("SSO login successful", {
+      logger.info("SSO login successful", JSON.stringify({
         userId: user.id,
         redirectUri: request.redirectUri,
-      });
+      }));
       return result;
     } catch (error) {
       if (AppError.isAppError(error)) {
         throw error;
       }
-      logger.error("SSO login error", { error });
+      logger.error("SSO login error", JSON.stringify({ error }));
       throw errors.internal("Internal server error");
     }
   }
@@ -103,16 +103,16 @@ export class SSOService {
   ): Promise<SSOTokenVerification> {
     try {
       const verification = await this.domainService.verifyToken(token, payload);
-      logger.info("SSO token verified", {
+      logger.info("SSO token verified", JSON.stringify({
         sessionId: verification.sessionId,
         userId: verification.userId,
-      });
+      }));
       return verification;
     } catch (error) {
       if (AppError.isAppError(error)) {
         throw error;
       }
-      logger.error("Token verification error", { error });
+      logger.error("Token verification error", JSON.stringify({ error }));
       throw errors.internal("Internal server error");
     }
   }
@@ -123,12 +123,12 @@ export class SSOService {
   async logout(sessionId: string): Promise<void> {
     try {
       await this.domainService.logout(sessionId);
-      logger.info("SSO logout successful", { sessionId });
+      logger.info("SSO logout successful", JSON.stringify({ sessionId }));
     } catch (error) {
       if (AppError.isAppError(error)) {
         throw error;
       }
-      logger.error("Logout error", { error });
+      logger.error("Logout error", JSON.stringify({ error }));
       throw errors.internal("Internal server error");
     }
   }
@@ -139,12 +139,12 @@ export class SSOService {
   async logoutAll(userId: string): Promise<void> {
     try {
       await this.domainService.logoutAll(userId);
-      logger.info("SSO logout all successful", { userId });
+      logger.info("SSO logout all successful", JSON.stringify({ userId }));
     } catch (error) {
       if (AppError.isAppError(error)) {
         throw error;
       }
-      logger.error("Logout all error", { error });
+      logger.error("Logout all error", JSON.stringify({ error }));
       throw errors.internal("Internal server error");
     }
   }
@@ -169,10 +169,10 @@ export class SSOService {
   async cleanupExpired(): Promise<number> {
     try {
       const count = await this.domainService.cleanupExpired();
-      logger.info("Expired SSO sessions cleaned up", { count });
+      logger.info("Expired SSO sessions cleaned up", JSON.stringify({ count }));
       return count;
     } catch (error) {
-      logger.error("Cleanup error", { error });
+      logger.error("Cleanup error", JSON.stringify({ error }));
       throw errors.internal("Internal server error");
     }
   }

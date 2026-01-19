@@ -15,7 +15,7 @@ import {
   registerTemplate,
   errorTemplate,
 } from "../views/index.js";
-import { SSOService } from "@edge-auth/core";
+import { validateSSORedirectUri, verifyToken } from "@edge-auth/core";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -28,6 +28,7 @@ const app = new Hono<{ Bindings: Env }>();
  */
 app.get("/sso/login", async (c) => {
   const redirectUri = c.req.query("redirect_uri");
+  const state = c.req.query("state");
 
   // Validate redirect_uri
   if (!redirectUri) {
@@ -40,16 +41,9 @@ app.get("/sso/login", async (c) => {
     );
   }
 
-  // Initialize SSO service
-  const ssoService = new SSOService({
-    db: c.env.DB,
-    ssoDb: c.env.SSO_DB,
-    jwtSecret: c.env.JWT_SECRET,
-  });
-
   // Validate redirect URI
   try {
-    await ssoService.validateRedirectUri(redirectUri);
+    validateSSORedirectUri(redirectUri);
   } catch (error: any) {
     return c.html(
       render(errorTemplate, {
@@ -66,12 +60,15 @@ app.get("/sso/login", async (c) => {
     const token = authHeader.slice(7);
 
     try {
-      // Verify existing token
-      await ssoService.verifyToken(token);
+      // Verify existing token using JWT verification
+      await verifyToken(token, c.env.JWT_SECRET);
 
       // Redirect with existing token
       const redirectUrl = new URL(redirectUri);
       redirectUrl.searchParams.set("token", token);
+      if (state) {
+        redirectUrl.searchParams.set("state", state);
+      }
 
       return c.redirect(redirectUrl.toString(), 302);
     } catch {
@@ -83,6 +80,7 @@ app.get("/sso/login", async (c) => {
   return c.html(
     render(loginTemplate, {
       redirectUri,
+      state,
     }),
   );
 });
@@ -99,15 +97,8 @@ app.get("/sso/register", async (c) => {
 
   // Validate redirect_uri if provided
   if (redirectUri) {
-    // Initialize SSO service
-    const ssoService = new SSOService({
-      db: c.env.DB,
-      ssoDb: c.env.SSO_DB,
-      jwtSecret: c.env.JWT_SECRET,
-    });
-
     try {
-      await ssoService.validateRedirectUri(redirectUri);
+      validateSSORedirectUri(redirectUri);
     } catch (error: any) {
       return c.html(
         render(errorTemplate, {

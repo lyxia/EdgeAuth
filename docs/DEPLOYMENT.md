@@ -143,10 +143,10 @@ You can manually trigger deployment:
 Check deployed workers:
 
 ```bash
-wrangler deployments list edgeauth-admin
-wrangler deployments list edgeauth-account
-wrangler deployments list edgeauth-sso
-wrangler deployments list edgeauth-oauth
+wrangler deployments list  --name edgeauth-admin
+wrangler deployments list  --name edgeauth-account
+wrangler deployments list  --name edgeauth-sso
+wrangler deployments list  --name edgeauth-oauth
 ```
 
 Test the API:
